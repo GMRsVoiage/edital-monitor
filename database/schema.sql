@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS saved_keywords (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
     group_id INTEGER,
-    keyword TEXT NOT NULL UNIQUE CHECK (length(trim(keyword)) BETWEEN 3 AND 100),
+    keyword TEXT NOT NULL CHECK (length(trim(keyword)) BETWEEN 3 AND 100),
     description TEXT NOT NULL DEFAULT '',
     priority TEXT NOT NULL DEFAULT 'media' CHECK (priority IN ('alta', 'media', 'baixa')),
     target_section TEXT NOT NULL DEFAULT 'geral',
@@ -126,7 +126,8 @@ CREATE TABLE IF NOT EXISTS saved_keywords (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (group_id) REFERENCES keyword_groups(id) ON DELETE RESTRICT
+    FOREIGN KEY (group_id) REFERENCES keyword_groups(id) ON DELETE RESTRICT,
+    UNIQUE(user_id, keyword)
 );
 
 CREATE INDEX IF NOT EXISTS idx_saved_keywords_user ON saved_keywords(user_id);

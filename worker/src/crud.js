@@ -856,8 +856,10 @@ export async function handleKeywordsCollection(request, env, authUser, corsHeade
 
     const foldedKeyword = foldText(keyword);
     const existingKeywords = await env.DB.prepare(
-      "SELECT id, keyword FROM saved_keywords"
-    ).all();
+      "SELECT id, keyword FROM saved_keywords WHERE user_id = ?"
+    )
+      .bind(authUser.id)
+      .all();
     const dup = (existingKeywords.results || []).find(
       (row) => foldText(row.keyword) === foldedKeyword
     );
@@ -901,9 +903,9 @@ export async function handleKeywordsCollection(request, env, authUser, corsHeade
     const created = insertedId
       ? await fetchKeywordById(env.DB, insertedId)
       : await env.DB.prepare(
-          `${KEYWORD_SELECT_SQL} WHERE k.keyword = ? GROUP BY k.id LIMIT 1`
+          `${KEYWORD_SELECT_SQL} WHERE k.user_id = ? AND k.keyword = ? GROUP BY k.id LIMIT 1`
         )
-          .bind(keyword)
+          .bind(authUser.id, keyword)
           .first();
 
     return json({ keyword: created }, 201, corsHeaders);
@@ -1082,9 +1084,9 @@ export async function handleKeywordItem(request, env, idRaw, authUser, corsHeade
     if (hasKeyword) {
       const foldedNextKeyword = foldText(nextKeyword);
       const existingKeywords = await env.DB.prepare(
-        "SELECT id, keyword FROM saved_keywords WHERE id != ?"
+        "SELECT id, keyword FROM saved_keywords WHERE user_id = ? AND id != ?"
       )
-        .bind(id)
+        .bind(authUser.id, id)
         .all();
       const dup = (existingKeywords.results || []).find(
         (row) => foldText(row.keyword) === foldedNextKeyword
