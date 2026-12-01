@@ -218,6 +218,18 @@ npm run dev
 
 Acesse `http://localhost:3000` (o frontend consome `NEXT_PUBLIC_API_URL`, com fallback para `http://127.0.0.1:8787`).
 
+### Testando no Postman
+
+O repositório inclui a collection pronta [docs/edital-monitor.postman_collection.json](docs/edital-monitor.postman_collection.json):
+
+1. No Postman, clique em **Import** e selecione `docs/edital-monitor.postman_collection.json`.
+2. Nas variáveis da collection, confira **`base_url`**:
+   - Demo publicada (`*.workers.dev`): `https://edital-monitor-crud-demo.rafaelcfragoso.workers.dev` (padrão);
+   - Worker local: altere para `http://127.0.0.1:8787`.
+3. Execute **`2. Autenticação & Perfil → POST /auth/register`** (ou `POST /auth/login`): o script de teste da collection salva automaticamente o Bearer **`token`** em `{{token}}` (e gera um e-mail único no cadastro para evitar `409` ao repetir).
+4. Execute em sequência os métodos de CRUD (`POST /groups`, `POST /keywords`, `GET /keywords`, `PUT`/`PATCH /keywords/{{keyword_id}}`, `POST /keywords/{{keyword_id}}/scan`, `GET /reports`, `DELETE`): os IDs (`group_id`, `keyword_id`, `alert_id`, `document_id`) também são preenchidos automaticamente nas variáveis da collection.
+5. Para criar requisições manuais `POST`, `PUT` ou `PATCH` no Postman, use **Body → raw → JSON** (envio sem `Content-Type: application/json` retorna `415`).
+
 ## Coletor
 
 O coletor:
