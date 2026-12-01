@@ -15,9 +15,11 @@ export default function PerfilView() {
   const profileFormRef = useRef(null);
   const passwordFormRef = useRef(null);
 
+  const [passwordFormKey, setPasswordFormKey] = useState(0);
+
   const formsActive = !loading && isAuthenticated;
   useAccessibleFormAria(profileFormRef, formsActive);
-  useAccessibleFormAria(passwordFormRef, formsActive);
+  useAccessibleFormAria(passwordFormRef, `${formsActive}-${passwordFormKey}`);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -117,6 +119,7 @@ export default function PerfilView() {
       }
       setCurrentPassword("");
       setNewPassword("");
+      setPasswordFormKey((prev) => prev + 1);
       setFeedback({
         message: "Senha alterada com sucesso.",
         state: "ok"
@@ -314,6 +317,7 @@ export default function PerfilView() {
         </div>
 
         <form
+          key={passwordFormKey}
           ref={passwordFormRef}
           className="aero-form"
           aria-labelledby="password-edit-heading"

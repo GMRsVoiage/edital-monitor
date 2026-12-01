@@ -233,8 +233,10 @@ export default function SearchAndKeywords() {
   const keywordFormRef = useRef(null);
   const resultsAnchorRef = useRef(null);
 
+  const [keywordFormKey, setKeywordFormKey] = useState(0);
+
   useAccessibleFormAria(searchFormRef);
-  useAccessibleFormAria(keywordFormRef);
+  useAccessibleFormAria(keywordFormRef, keywordFormKey);
 
   // Stats state
   const [stats, setStats] = useState({
@@ -506,6 +508,7 @@ export default function SearchAndKeywords() {
       setNewPriority("media");
       setNewGroupId("");
       setNewActive(true);
+      setKeywordFormKey((prev) => prev + 1);
       setKwFeedback({
         message: `Palavra-chave "${check.value.keyword}" cadastrada com sucesso.`,
         state: "ok"
@@ -946,6 +949,7 @@ export default function SearchAndKeywords() {
         />
 
         <form
+          key={keywordFormKey}
           id="keyword-form"
           ref={keywordFormRef}
           className="aero-form"

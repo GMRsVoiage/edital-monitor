@@ -138,7 +138,7 @@ describe("03 — Keywords (#10,#12,#14,#15), Groups & Alerts (#11,#16), Reports 
     assert.ok(typeof res.data?.keyword?.updated_at === "string" && res.data.keyword.updated_at.length > 0);
   });
 
-  test("T1-F10-05: saved_keywords.keyword enforces uniqueness with 409 Conflict", async () => {
+  test("T1-F10-05: saved_keywords.keyword enforces per-user uniqueness with 409 Conflict", async () => {
     const { token } = await registerUser(worker.url, { name: "F10 Unique" });
     const kwText = uniqueKeyword("F10 Unica");
     const first = await requestJson(worker.url, "/keywords", {
@@ -154,6 +154,102 @@ describe("03 — Keywords (#10,#12,#14,#15), Groups & Alerts (#11,#16), Reports 
       body: { keyword: kwText }
     });
     assert.equal(dup.status, 409);
+  });
+
+  test("T1-F10-06: Two distinct users can independently create and update the exact same keyword while same-user duplicates still return 409", async () => {
+    const user1 = await registerUser(worker.url, { name: "MultiUser One" });
+    const user2 = await registerUser(worker.url, { name: "MultiUser Two" });
+
+    const sharedCreateKw = uniqueKeyword("Pregão Compartilhado");
+    const sharedUpdateKw = uniqueKeyword("Licitação Compartilhada");
+
+    // User 1 registers both keywords
+    const u1Create1 = await requestJson(worker.url, "/keywords", {
+      method: "POST",
+      token: user1.token,
+      body: { keyword: sharedCreateKw, priority: "alta" }
+    });
+    assert.equal(u1Create1.status, 201);
+
+    const u1Create2 = await requestJson(worker.url, "/keywords", {
+      method: "POST",
+      token: user1.token,
+      body: { keyword: sharedUpdateKw, priority: "media" }
+    });
+    assert.equal(u1Create2.status, 201);
+
+    // User 1 cannot duplicate its own keyword (exact or case-variant)
+    const u1DupPost = await requestJson(worker.url, "/keywords", {
+      method: "POST",
+      token: user1.token,
+      body: { keyword: sharedCreateKw }
+    });
+    assert.equal(u1DupPost.status, 409);
+
+    const u1DupCasePost = await requestJson(worker.url, "/keywords", {
+      method: "POST",
+      token: user1.token,
+      body: { keyword: sharedCreateKw.toUpperCase() }
+    });
+    assert.equal(u1DupCasePost.status, 409);
+
+    // User 1 cannot update another of its keywords to an already-owned keyword
+    const u1DupPatch = await requestJson(worker.url, `/keywords/${u1Create2.data.keyword.id}`, {
+      method: "PATCH",
+      token: user1.token,
+      body: { keyword: sharedCreateKw }
+    });
+    assert.equal(u1DupPatch.status, 409);
+
+    // User 2 CAN register the exact same keyword via POST /keywords
+    const u2Create1 = await requestJson(worker.url, "/keywords", {
+      method: "POST",
+      token: user2.token,
+      body: { keyword: sharedCreateKw, priority: "baixa" }
+    });
+    assert.equal(u2Create1.status, 201);
+    assert.equal(u2Create1.data?.keyword?.keyword, sharedCreateKw);
+    assert.notEqual(u2Create1.data?.keyword?.id, u1Create1.data?.keyword?.id);
+
+    // User 2 creates a temporary keyword and updates it via PATCH and PUT to match User 1's second keyword
+    const u2Temp = await requestJson(worker.url, "/keywords", {
+      method: "POST",
+      token: user2.token,
+      body: { keyword: uniqueKeyword("Temporária User2") }
+    });
+    assert.equal(u2Temp.status, 201);
+
+    const u2Patch = await requestJson(worker.url, `/keywords/${u2Temp.data.keyword.id}`, {
+      method: "PATCH",
+      token: user2.token,
+      body: { keyword: sharedUpdateKw }
+    });
+    assert.equal(u2Patch.status, 200);
+    assert.equal(u2Patch.data?.keyword?.keyword, sharedUpdateKw);
+
+    const u2Put = await requestJson(worker.url, `/keywords/${u2Temp.data.keyword.id}`, {
+      method: "PUT",
+      token: user2.token,
+      body: { keyword: sharedUpdateKw, priority: "alta", description: "Atualizado por User 2" }
+    });
+    assert.equal(u2Put.status, 200);
+    assert.equal(u2Put.data?.keyword?.keyword, sharedUpdateKw);
+    assert.equal(u2Put.data?.keyword?.priority, "alta");
+
+    // User 2 still gets 409 when duplicating its own keyword via POST or PATCH
+    const u2SelfDup = await requestJson(worker.url, "/keywords", {
+      method: "POST",
+      token: user2.token,
+      body: { keyword: sharedCreateKw }
+    });
+    assert.equal(u2SelfDup.status, 409);
+
+    const u2SelfDupUpdate = await requestJson(worker.url, `/keywords/${u2Temp.data.keyword.id}`, {
+      method: "PATCH",
+      token: user2.token,
+      body: { keyword: sharedCreateKw }
+    });
+    assert.equal(u2SelfDupUpdate.status, 409);
   });
 
   test("T2-F10-01: Lower length boundary 3-char keyword 'ata' returns 201", async () => {

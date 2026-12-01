@@ -281,9 +281,12 @@ export default function GruposView() {
   const groupFormRef = useRef(null);
   const alertFormRef = useRef(null);
 
+  const [groupFormKey, setGroupFormKey] = useState(0);
+  const [alertFormKey, setAlertFormKey] = useState(0);
+
   const formsActive = !loading && isAuthenticated;
-  useAccessibleFormAria(groupFormRef, formsActive);
-  useAccessibleFormAria(alertFormRef, formsActive);
+  useAccessibleFormAria(groupFormRef, `${formsActive}-${groupFormKey}`);
+  useAccessibleFormAria(alertFormRef, `${formsActive}-${alertFormKey}`);
 
   const appliedFiltersRef = useRef({ status: "", keyword_id: "", q: "" });
   const requestIdRef = useRef(0);
@@ -415,6 +418,7 @@ export default function GruposView() {
       setGroupName("");
       setGroupDescription("");
       setGroupColor("#0b7aa8");
+      setGroupFormKey((prev) => prev + 1);
       setGroupFeedback({
         message: `Grupo "${check.value.name}" criado com sucesso.`,
         state: "ok"
@@ -507,6 +511,7 @@ export default function GruposView() {
       setAlertExcerpt("");
       setAlertNotes("");
       setAlertStatus("novo");
+      setAlertFormKey((prev) => prev + 1);
       setAlertFeedback({
         message: "Alerta registrado com sucesso.",
         state: "ok"
@@ -692,6 +697,7 @@ export default function GruposView() {
         />
 
         <form
+          key={groupFormKey}
           ref={groupFormRef}
           className="aero-form"
           aria-labelledby="groups-heading"
@@ -926,6 +932,7 @@ export default function GruposView() {
         </div>
 
         <form
+          key={alertFormKey}
           ref={alertFormRef}
           className="aero-form"
           aria-labelledby="create-alert-heading"

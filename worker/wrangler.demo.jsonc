@@ -16,7 +16,7 @@
   ],
   "vars": {
     "DAILY_SEARCH_LIMIT": "30",
-    "ALLOWED_ORIGIN": "http://localhost:3000"
+    "ALLOWED_ORIGIN": "http://localhost:3000,https://edital-monitor-web-demo.rafaelcfragoso.workers.dev"
   },
   "secrets": {
     "required": [
