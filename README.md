@@ -230,6 +230,10 @@ O repositório inclui a collection pronta [docs/edital-monitor.postman_collectio
 4. Execute em sequência os métodos de CRUD (`POST /groups`, `POST /keywords`, `GET /keywords`, `PUT`/`PATCH /keywords/{{keyword_id}}`, `POST /keywords/{{keyword_id}}/scan`, `GET /reports`, `DELETE`): os IDs (`group_id`, `keyword_id`, `alert_id`, `document_id`) também são preenchidos automaticamente nas variáveis da collection.
 5. Para criar requisições manuais `POST`, `PUT` ou `PATCH` no Postman, use **Body → raw → JSON** (envio sem `Content-Type: application/json` retorna `415`).
 
+### Cola de apresentação (mapa de arquivos e linhas)
+
+Para localizar rapidamente onde ficam o `fetch()` no frontend, as rotas REST no Worker, o hash/JWT e as tabelas no D1, consulte [docs/COLA_APRESENTACAO.md](docs/COLA_APRESENTACAO.md).
+
 ## Coletor
 
 O coletor:
